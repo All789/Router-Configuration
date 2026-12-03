@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
+    <title>隐私政策 – Router Configuration</title>
+    <style>
+        :root {
+            --bg-color: #f4f7fc;
+            --card-bg: #ffffff;
+            --card-border: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --accent: #0096c7;
+            --accent-soft: rgba(0, 150, 199, 0.1);
+            --badge-text: #006d93;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #0b1325;
+                --card-bg: #132238;
+                --card-border: #1f3554;
+                --text-primary: #f8fafc;
+                --text-secondary: #cbd5e1;
+                --accent: #00c0f0;
+                --accent-soft: rgba(0, 192, 240, 0.14);
+                --badge-text: #00e5ff;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 16px;
+            font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.75;
+            font-size: 15px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 0 auto 24px auto;
+        }
+
+        .header-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 14px;
+        }
+
+        .badge {
+            display: inline-block;
+            background-color: var(--accent-soft);
+            color: var(--badge-text);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            margin: 0 0 8px 0;
+            font-size: 21px;
+            font-weight: 700;
+            line-height: 1.35;
+            color: var(--text-primary);
+        }
+
+        .effective-date {
+            margin: 0 0 12px 0;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .intro {
+            margin: 0;
+            color: var(--text-secondary);
+        }
+
+        .section-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 16px 18px;
+            margin-bottom: 12px;
+        }
+
+        h2 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        p {
+            margin: 0 0 8px 0;
+            color: var(--text-secondary);
+        }
+
+        p:last-child {
+            margin-bottom: 0;
+        }
+
+        .link-box {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background-color: var(--accent-soft);
+            word-break: break-word;
+        }
+
+        .link-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        a {
+            color: var(--accent);
+            font-weight: 600;
+            text-decoration: underline;
+            word-break: break-all;
+        }
+
+        .dev-row {
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+        }
+
+        .dev-row strong {
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-card">
+            <span class="badge">简体中文离线隐私政策</span>
+            <div class="link-box" style="margin-top: 0; margin-bottom: 12px;">
+                <span class="link-label">Language / 语言切换：</span>
+                <a href="privacy_policy.html">Switch to English Version（英文版）</a>
+            </div>
+            <h1>隐私政策 – Router Configuration</h1>
+            <p class="effective-date">生效日期：2026年11月17日</p>
+            <p class="intro">Router Configuration 致力于保护用户的隐私。本隐私政策说明本应用如何访问和使用网络信息及设备权限。</p>
+        </div>
+
+        <div class="section-card">
+            <h2>1. 网络信息</h2>
+            <p>本应用会访问本地网络信息，包括 Wi-Fi 名称（SSID）、网关 IP、子网掩码、DNS 以及设备 IP 地址，以提供网络配置和诊断功能。</p>
+        </div>
+
+        <div class="section-card">
+            <h2>2. 公网 IP、网络运营商（ISP）及 IP 位置</h2>
+            <p>当设备连接互联网时，本应用会显示您的公网 IP 地址、互联网服务提供商（ISP）以及基于 IP 的大致归属地信息，用于向用户展示网络详情。</p>
+        </div>
+
+        <div class="section-card">
+            <h2>3. 权限、位置与相机信息</h2>
+            <p>根据 Android 系统版本要求，本应用可能会请求位置权限，仅用于检测和显示当前连接的 Wi-Fi 网络名称（SSID）。本应用不会使用 GPS 追踪用户的移动轨迹，也不会主动记录或存储您的实际地理位置。</p>
+            <p>当您主动使用“扫描路由器标签二维码”功能时，本应用会请求相机权限（CAMERA），仅用于在设备本地实时识别路由器背面或底部标签上的默认 Wi-Fi 名称与密码。所有图像均在本地离线处理，绝不会拍照留存、记录或上传至任何服务器。您也可以选择不开启相机权限，而通过系统图片选择器从相册选取照片进行识别。</p>
+        </div>
+
+        <div class="section-card">
+            <h2>4. 互联网与网络权限</h2>
+            <p>本应用使用互联网和网络访问权限，以提供网络诊断、网速测试以及网络状态信息服务。</p>
+        </div>
+
+        <div class="section-card">
+            <h2>5. 广告与第三方服务</h2>
+            <p>本应用通过 Google AdMob 展示横幅广告和插页广告。Google 的广告服务可能会处理部分设备信息、广告标识符、IP 地址及其他数据，用于广告投放、数据分析与欺诈防范。</p>
+            <div class="link-box">
+                <span class="link-label">Google 隐私政策：</span>
+                <a href="https://policies.google.com/privacy">https://policies.google.com/privacy</a>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <h2>6. 路由器管理</h2>
+            <p>本应用通过本地网关 IP 地址提供路由器管理页面的访问入口。用户需自行输入路由器登录凭据，这些凭据不会被发送至开发者的服务器。</p>
+        </div>
+
+        <div class="section-card">
+            <h2>7. 用户控制权与个人信息保护</h2>
+            <p>用户可以通过设备系统设置随时管理或撤回位置、相机等应用权限。如果拒绝授予所需权限，仅对应的单项功能可能无法正常运行，不影响其他无需该权限的功能使用。您有权查阅、复制或删除本地缓存信息并随时停止使用本应用。</p>
+        </div>
+
+        <div class="section-card">
+            <h2>8. 开发者信息与联系方式</h2>
+            <p class="dev-row"><strong>应用名称：</strong>Router Configuration</p>
+            <p class="dev-row"><strong>开发者名称：</strong>Ismail TG Developer</p>
+            <div class="link-box">
+                <span class="link-label">开发者网站：</span>
+                <a href="https://ismailtgdeveloper.blogspot.com">https://ismailtgdeveloper.blogspot.com</a>
+            </div>
+            <div class="link-box">
+                <span class="link-label">在线隐私政策地址：</span>
+                <a href="https://ismailtgdeveloper.blogspot.com/p/privacy-policy-easy-wi-fi-configuration.html">https://ismailtgdeveloper.blogspot.com/p/privacy-policy-easy-wi-fi-configuration.html</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

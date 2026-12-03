@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_name">Router Configuration</string>
+    <string name="title_dashboard">Router &amp; Wi-Fi</string>
+    <string name="title_speed_test">Speed Test</string>
+    <string name="title_tools">Network Tools</string>
+
+    <string name="btn_router_login">Open Router Admin</string>
+    <string name="btn_refresh_scan">Scan &amp; Refresh</string>
+    <string name="btn_copy_ip">Copy IP</string>
+    <string name="btn_copy_gateway">Copy Gateway</string>
+    <string name="btn_test_speed">Start Speed Test</string>
+
+    <string name="label_wifi_ssid">Wi-Fi Name (SSID)</string>
+    <string name="label_ip_address">Device IP</string>
+    <string name="label_gateway_ip">Gateway (Router IP)</string>
+    <string name="label_subnet_mask">Subnet Mask</string>
+    <string name="label_dns_servers">DNS Servers</string>
+    <string name="label_isp">Internet Service Provider</string>
+    <string name="label_public_ip">Public IP</string>
+    <string name="label_link_speed">Link Speed</string>
+    <string name="label_frequency">Frequency / Band</string>
+    <string name="label_signal_strength">Signal Strength</string>
+    <string name="label_bssid">BSSID / MAC</string>
+
+    <string name="status_connected_wifi">Connected to Wi-Fi</string>
+    <string name="status_connected_mobile">Connected to Mobile Data</string>
+    <string name="status_disconnected">No Connection Detected</string>
+
+    <string name="copied_to_clipboard">Copied to clipboard</string>
+    <string name="permission_location_rationale">Android requires Location permission to display the connected Wi-Fi Name (SSID). Other router tools will work even without this permission.</string>
+    <string name="grant_permission">Grant Permission</string>
+    <string name="dismiss">Dismiss</string>
+</resources>

@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_name">Router Configuration</string>
+    <string name="title_dashboard">路由器与 Wi-Fi</string>
+    <string name="title_speed_test">网速测试</string>
+    <string name="title_tools">网络工具</string>
+
+    <string name="btn_router_login">打开路由器管理</string>
+    <string name="btn_refresh_scan">扫描并刷新</string>
+    <string name="btn_copy_ip">复制 IP</string>
+    <string name="btn_copy_gateway">复制网关</string>
+    <string name="btn_test_speed">开始测速</string>
+
+    <string name="label_wifi_ssid">Wi-Fi 名称 (SSID)</string>
+    <string name="label_ip_address">设备 IP</string>
+    <string name="label_gateway_ip">网关 (路由器 IP)</string>
+    <string name="label_subnet_mask">子网掩码</string>
+    <string name="label_dns_servers">DNS 服务器</string>
+    <string name="label_isp">网络运营商 (ISP)</string>
+    <string name="label_public_ip">公网 IP</string>
+    <string name="label_link_speed">连接速度</string>
+    <string name="label_frequency">频段 / 频率</string>
+    <string name="label_signal_strength">信号强度</string>
+    <string name="label_bssid">BSSID / MAC</string>
+
+    <string name="status_connected_wifi">已连接 Wi-Fi</string>
+    <string name="status_connected_mobile">已连接移动数据</string>
+    <string name="status_disconnected">未检测到网络连接</string>
+
+    <string name="copied_to_clipboard">已复制到剪贴板</string>
+    <string name="permission_location_rationale">Android 系统需要位置权限才能显示已连接的 Wi-Fi 名称 (SSID)。其他路由器工具无需此权限即可正常使用。</string>
+    <string name="grant_permission">授予权限</string>
+    <string name="dismiss">关闭</string>
+</resources>

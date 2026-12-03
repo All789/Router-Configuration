@@ -1,0 +1,6 @@
+{
+  "name": "Router Configuration",
+  "description": "Wi-Fi and router admin manager with gateway IP detection, router login assistant, internet speed test, and network diagnostics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
