@@ -1,3 +1,4 @@
+
 name: Build & Release APK
 
 on:
@@ -15,7 +16,7 @@ on:
         default: true
         type: boolean
       release_tag:
-        description: "Release tag (optional, defaults to app versionName e.g. v1.0.9)"
+        description: "Release tag (optional)"
         required: false
         default: ""
         type: string
@@ -40,6 +41,9 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platform-tools
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -55,7 +59,7 @@ jobs:
           fi
 
       - name: Run unit tests
-        run: ./gradlew testDebugUnitTest --tests "com.example.ExampleUnitTest" --no-daemon
+        run: ./gradlew testDebugUnitTest --no-daemon
 
       - name: Check signing configuration
         id: signing_check
@@ -65,6 +69,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           KEYSTORE_FOUND="false"
+
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
             echo "keystore_path=$RUNNER_TEMP/upload-keystore.jks" >> "$GITHUB_OUTPUT"
@@ -80,10 +85,10 @@ jobs:
             echo "has_release_secrets=true" >> "$GITHUB_OUTPUT"
           else
             echo "has_release_secrets=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Release keystore or passwords missing. Skipping signed release build; building debug APK only."
+            echo "::warning::Release keystore or passwords missing. Building debug APK only."
           fi
 
-      - name: Build Debug APK (when release secrets are not configured)
+      - name: Build Debug APK
         if: steps.signing_check.outputs.has_release_secrets != 'true'
         run: ./gradlew assembleDebug --no-daemon
 
@@ -95,11 +100,15 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           ./gradlew assembleRelease bundleRelease --no-daemon
+
           VERSION_NAME=$(grep -oE 'versionName\s*=\s*"[^"]+"' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')
+
           mkdir -p release-artifacts
+
           cp app/build/outputs/apk/release/app-release.apk "release-artifacts/RouterConfiguration-v${VERSION_NAME}.apk"
           cp app/build/outputs/apk/release/app-release.apk "release-artifacts/RouterConfiguration.apk"
           cp app/build/outputs/bundle/release/app-release.aab "release-artifacts/RouterConfiguration-v${VERSION_NAME}.aab"
+
           echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
 
       - name: Upload Build Artifacts
@@ -125,6 +134,7 @@ jobs:
           else
             TAG="v${VERSION_NAME}"
           fi
+
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Publish GitHub Release
