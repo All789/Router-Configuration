@@ -53,14 +53,28 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Prepare environment & debug keystore
+      - name: Prepare environment & standard debug keystore
         run: |
           chmod +x gradlew
           if [ ! -f .env ]; then
             cp .env.example .env 2>/dev/null || touch .env
           fi
-          if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
-            tr -d '[:space:]' < debug.keystore.base64 | base64 -d > debug.keystore
+          if [ ! -f debug.keystore ]; then
+            if [ -f debug.keystore.base64 ]; then
+              tr -d '[:space:]' < debug.keystore.base64 | base64 -d > debug.keystore
+            elif [ -f "$HOME/.android/debug.keystore" ]; then
+              cp "$HOME/.android/debug.keystore" debug.keystore
+            else
+              keytool -genkeypair -noprompt \
+                -keystore debug.keystore \
+                -storepass android \
+                -alias androiddebugkey \
+                -keypass android \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
           fi
 
       - name: Run unit tests
@@ -101,7 +115,7 @@ jobs:
             fi
           fi
 
-      - name: Build Debug APK (fallback when secrets not set on branch push)
+      - name: Build Debug APK (when release secrets are not set on branch push)
         if: steps.signing.outputs.ready != 'true'
         run: ./gradlew :app:assembleDebug --no-daemon -Dorg.gradle.jvmargs="${GRADLE_JVM_ARGS}"
 
