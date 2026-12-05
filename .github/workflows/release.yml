@@ -1,3 +1,4 @@
+
 name: Android Release Build
 
 on:
@@ -7,6 +8,7 @@ on:
       - master
     tags:
       - "v*"
+
   workflow_dispatch:
     inputs:
       create_release:
@@ -14,8 +16,9 @@ on:
         required: true
         default: true
         type: boolean
+
       release_tag:
-        description: "Release tag (leave blank to use app versionName e.g. v1.0.9)"
+        description: "Release tag (leave blank to use app versionName)"
         required: false
         default: ""
         type: string
@@ -44,8 +47,10 @@ jobs:
       - name: Configure Android SDK licenses
         run: |
           SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+
           echo "ANDROID_HOME=${SDK_DIR}" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=${SDK_DIR}" >> "$GITHUB_ENV"
+
           if [ -x "${SDK_DIR}/cmdline-tools/latest/bin/sdkmanager" ]; then
             yes | "${SDK_DIR}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
           fi
@@ -56,14 +61,18 @@ jobs:
       - name: Prepare environment & standard debug keystore
         run: |
           chmod +x gradlew
+
           if [ ! -f .env ]; then
             cp .env.example .env 2>/dev/null || touch .env
           fi
+
           if [ ! -f debug.keystore ]; then
             if [ -f debug.keystore.base64 ]; then
               tr -d '[:space:]' < debug.keystore.base64 | base64 -d > debug.keystore
+
             elif [ -f "$HOME/.android/debug.keystore" ]; then
               cp "$HOME/.android/debug.keystore" debug.keystore
+
             else
               keytool -genkeypair -noprompt \
                 -keystore debug.keystore \
@@ -78,67 +87,117 @@ jobs:
           fi
 
       - name: Run unit tests
-        run: ./gradlew :app:testDebugUnitTest --tests "com.example.ExampleUnitTest" --no-daemon -Dorg.gradle.jvmargs="${GRADLE_JVM_ARGS}"
+        run: |
+          ./gradlew :app:testDebugUnitTest \
+            --tests "com.example.ExampleUnitTest" \
+            --no-daemon \
+            -Dorg.gradle.jvmargs="${GRADLE_JVM_ARGS}"
 
       - name: Validate release signing secrets
         id: signing
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           KEYSTORE_FILE=""
+
           if [ -n "$KEYSTORE_B64" ]; then
-            printf '%s' "$KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
+            printf '%s' "$KEYSTORE_B64" \
+              | tr -d '[:space:]' \
+              | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
+
             KEYSTORE_FILE="$RUNNER_TEMP/upload-keystore.jks"
+
           elif [ -f "${{ github.workspace }}/my-upload-key.jks" ]; then
             KEYSTORE_FILE="${{ github.workspace }}/my-upload-key.jks"
           fi
 
-          if [ -n "$KEYSTORE_FILE" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
-            keytool -list -keystore "$KEYSTORE_FILE" -storepass "$STORE_PASSWORD" -alias upload >/dev/null
+          if [ -n "$KEYSTORE_FILE" ] \
+            && [ -n "$STORE_PASSWORD" ] \
+            && [ -n "$KEY_PASSWORD" ] \
+            && [ -n "$KEY_ALIAS" ]; then
+
+            keytool -list \
+              -keystore "$KEYSTORE_FILE" \
+              -storepass "$STORE_PASSWORD" \
+              -alias "$KEY_ALIAS" >/dev/null
+
             echo "keystore_path=$KEYSTORE_FILE" >> "$GITHUB_OUTPUT"
             echo "ready=true" >> "$GITHUB_OUTPUT"
+
+            echo "Release signing secrets are ready."
+
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
+
             {
               echo "## Release Signing Setup Required"
-              echo "Add these repository secrets under **Settings > Secrets and variables > Actions**:"
-              echo "- \`STORE_PASSWORD\` (set: $( [ -n "$STORE_PASSWORD" ] && echo yes || echo no ))"
-              echo "- \`KEY_PASSWORD\` (set: $( [ -n "$KEY_PASSWORD" ] && echo yes || echo no ))"
-              echo "- \`KEYSTORE_BASE64\` (keystore found: $( [ -n "$KEYSTORE_FILE" ] && echo yes || echo no ))"
+              echo "Check these repository secrets:"
+              echo "- KEYSTORE_BASE64"
+              echo "- KEYSTORE_PASSWORD"
+              echo "- KEY_PASSWORD"
+              echo "- KEY_ALIAS"
             } >> "$GITHUB_STEP_SUMMARY"
 
-            if [[ "${{ github.ref }}" == refs/tags/v* ]] || { [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.create_release }}" = "true" ]; }; then
-              echo "::error::Missing signing secrets (STORE_PASSWORD, KEY_PASSWORD, or KEYSTORE_BASE64). Configure them in GitHub Secrets to build the Release APK."
+            if [[ "${{ github.ref }}" == refs/tags/v* ]] || \
+              { [ "${{ github.event_name }}" = "workflow_dispatch" ] && \
+                [ "${{ inputs.create_release }}" = "true" ]; }; then
+
+              echo "::error::Missing release signing secrets."
               exit 1
             fi
           fi
 
-      - name: Build Debug APK (when release secrets are not set on branch push)
+      - name: Build Debug APK (when release secrets are not set)
         if: steps.signing.outputs.ready != 'true'
-        run: ./gradlew :app:assembleDebug --no-daemon -Dorg.gradle.jvmargs="${GRADLE_JVM_ARGS}"
+        run: |
+          ./gradlew :app:assembleDebug \
+            --no-daemon \
+            -Dorg.gradle.jvmargs="${GRADLE_JVM_ARGS}"
 
       - name: Build & verify signed Release APK and AAB
         if: steps.signing.outputs.ready == 'true'
         env:
           KEYSTORE_PATH: ${{ steps.signing.outputs.keystore_path }}
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon -Dorg.gradle.jvmargs="${GRADLE_JVM_ARGS}"
+          ./gradlew :app:assembleRelease :app:bundleRelease \
+            --no-daemon \
+            -Dorg.gradle.jvmargs="${GRADLE_JVM_ARGS}"
 
-          VERSION_NAME=$(grep -oE 'versionName\s*=\s*"[^"]+"' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')
+          VERSION_NAME=$(grep -oE 'versionName\s*=\s*"[^"]+"' app/build.gradle.kts \
+            | head -n1 \
+            | sed -E 's/.*"([^"]+)".*/\1/')
+
+          if [ -z "$VERSION_NAME" ]; then
+            echo "::error::Could not read versionName from app/build.gradle.kts"
+            exit 1
+          fi
+
           echo "VERSION_NAME=${VERSION_NAME}" >> "$GITHUB_ENV"
 
           mkdir -p release-artifacts
-          cp app/build/outputs/apk/release/app-release.apk "release-artifacts/RouterConfiguration.apk"
-          cp app/build/outputs/apk/release/app-release.apk "release-artifacts/RouterConfiguration-v${VERSION_NAME}.apk"
-          cp app/build/outputs/bundle/release/app-release.aab "release-artifacts/RouterConfiguration-v${VERSION_NAME}.aab"
+
+          cp app/build/outputs/apk/release/app-release.apk \
+            "release-artifacts/RouterConfiguration.apk"
+
+          cp app/build/outputs/apk/release/app-release.apk \
+            "release-artifacts/RouterConfiguration-v${VERSION_NAME}.apk"
+
+          cp app/build/outputs/bundle/release/app-release.aab \
+            "release-artifacts/RouterConfiguration-v${VERSION_NAME}.aab"
 
           BUILD_TOOLS=$(ls "${ANDROID_HOME}/build-tools" | sort -V | tail -n 1)
-          if [ -n "$BUILD_TOOLS" ] && [ -x "${ANDROID_HOME}/build-tools/${BUILD_TOOLS}/apksigner" ]; then
-            "${ANDROID_HOME}/build-tools/${BUILD_TOOLS}/apksigner" verify --verbose "release-artifacts/RouterConfiguration.apk"
+
+          if [ -n "$BUILD_TOOLS" ] && \
+            [ -x "${ANDROID_HOME}/build-tools/${BUILD_TOOLS}/apksigner" ]; then
+
+            "${ANDROID_HOME}/build-tools/${BUILD_TOOLS}/apksigner" verify --verbose \
+              "release-artifacts/RouterConfiguration.apk"
           fi
 
       - name: Upload workflow artifacts
@@ -155,15 +214,19 @@ jobs:
         id: release_tag
         if: >
           steps.signing.outputs.ready == 'true' &&
-          (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.create_release))
+          (startsWith(github.ref, 'refs/tags/v') ||
+          (github.event_name == 'workflow_dispatch' && inputs.create_release))
         run: |
-          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             TAG="${GITHUB_REF#refs/tags/}"
+
           elif [ -n "${{ inputs.release_tag }}" ]; then
             TAG="${{ inputs.release_tag }}"
+
           else
             TAG="v${VERSION_NAME}"
           fi
+
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
       - name: Publish GitHub Release
