@@ -1,0 +1,127 @@
+name: Build Release APK (Previous Debug Signing)
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Publish to GitHub Releases"
+        required: true
+        default: true
+        type: boolean
+      release_tag:
+        description: "Release tag (leave blank to use app versionName e.g. v1.0.9)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  GRADLE_JVM_ARGS: "-Xmx3072m -XX:MaxMetaspaceSize=768m"
+
+jobs:
+  release-with-previous-debug-key:
+    name: Build Release APK with Previous Debug Signature
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Configure Android SDK licenses
+        run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=${SDK_DIR}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${SDK_DIR}" >> "$GITHUB_ENV"
+          if [ -x "${SDK_DIR}/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "${SDK_DIR}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          fi
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Prepare environment & previous debug keystore
+        id: prep
+        run: |
+          chmod +x gradlew
+          if [ ! -f .env ]; then
+            cp .env.example .env 2>/dev/null || touch .env
+          fi
+
+          if [ ! -f debug.keystore.base64 ]; then
+            echo "::error::debug.keystore.base64 not found in repository root."
+            exit 1
+          fi
+
+          tr -d '[:space:]' < debug.keystore.base64 | base64 -d > debug.keystore
+          cp debug.keystore "$RUNNER_TEMP/legacy-release.jks"
+
+          # Keep exact same certificate & private key, map alias to 'upload' for release build
+          keytool -changealias \
+            -keystore "$RUNNER_TEMP/legacy-release.jks" \
+            -storepass android \
+            -alias androiddebugkey \
+            -destalias upload \
+            -keypass android >/dev/null 2>&1 || \
+          keytool -changealias \
+            -keystore "$RUNNER_TEMP/legacy-release.jks" \
+            -storepass android \
+            -alias androiddebugkey \
+            -destalias upload >/dev/null
+
+          echo "keystore_path=$RUNNER_TEMP/legacy-release.jks" >> "$GITHUB_OUTPUT"
+
+      - name: Run unit tests
+        run: ./gradlew :app:testDebugUnitTest --tests "com.example.ExampleUnitTest" --no-daemon -Dorg.gradle.jvmargs="${GRADLE_JVM_ARGS}"
+
+      - name: Build Release APK & AAB using previous debug signature
+        env:
+          KEYSTORE_PATH: ${{ steps.prep.outputs.keystore_path }}
+          STORE_PASSWORD: android
+          KEY_PASSWORD: android
+        run: |
+          ./gradlew :app:assembleRelease :app:bundleRelease \
+            --no-daemon \
+            -Dorg.gradle.jvmargs="${GRADLE_JVM_ARGS}"
+
+          VERSION_NAME=$(grep -oE 'versionName\s*=\s*"[^"]+"' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')
+          echo "VERSION_NAME=${VERSION_NAME}" >> "$GITHUB_ENV"
+
+          mkdir -p release-artifacts
+          cp app/build/outputs/apk/release/app-release.apk "release-artifacts/RouterConfiguration.apk"
+          cp app/build/outputs/apk/release/app-release.apk "release-artifacts/RouterConfiguration-v${VERSION_NAME}.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "release-artifacts/RouterConfiguration-v${VERSION_NAME}.aab"
+
+          BUILD_TOOLS=$(ls "${ANDROID_HOME}/build-tools" | sort -V | tail -n 1)
+          if [ -n "$BUILD_TOOLS" ] && [ -x "${ANDROID_HOME}/build-tools/${BUILD_TOOLS}/apksigner" ]; then
+            "${ANDROID_HOME}/build-tools/${BUILD_TOOLS}/apksigner" verify --verbose --print-certs "release-artifacts/RouterConfiguration.apk"
+          fi
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: RouterConfiguration-legacy-v${{ env.VERSION_NAME }}
+          path: |
+            release-artifacts/*.apk
+            release-artifacts/*.aab
+
+      - name: Publish GitHub Release
+        if: inputs.publish_release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag != '' && inputs.release_tag || format('v{0}', env.VERSION_NAME) }}
+          name: "Router Configuration ${{ inputs.release_tag != '' && inputs.release_tag || format('v{0}', env.VERSION_NAME) }}"
+          generate_release_notes: true
+          files: |
+            release-artifacts/RouterConfiguration.apk
+            release-artifacts/RouterConfiguration-v${{ env.VERSION_NAME }}.apk
+            release-artifacts/RouterConfiguration-v${{ env.VERSION_NAME }}.aab
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
