@@ -97,48 +97,70 @@ jobs:
         id: signing
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.KEYSTORE_PASSWORD || secrets.STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          KEYSTORE_FILE=""
+          WORK_KEYSTORE="$RUNNER_TEMP/upload-keystore.jks"
+          KEYSTORE_FOUND="false"
 
           if [ -n "$KEYSTORE_B64" ]; then
-            printf '%s' "$KEYSTORE_B64" \
-              | tr -d '[:space:]' \
-              | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
-
-            KEYSTORE_FILE="$RUNNER_TEMP/upload-keystore.jks"
-
+            printf '%s' "$KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > "$WORK_KEYSTORE"
+            KEYSTORE_FOUND="true"
           elif [ -f "${{ github.workspace }}/my-upload-key.jks" ]; then
-            KEYSTORE_FILE="${{ github.workspace }}/my-upload-key.jks"
+            cp "${{ github.workspace }}/my-upload-key.jks" "$WORK_KEYSTORE"
+            KEYSTORE_FOUND="true"
           fi
 
-          if [ -n "$KEYSTORE_FILE" ] \
-            && [ -n "$STORE_PASSWORD" ] \
-            && [ -n "$KEY_PASSWORD" ] \
-            && [ -n "$KEY_ALIAS" ]; then
+          if [ "$KEYSTORE_FOUND" = "true" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            SOURCE_ALIAS="$KEY_ALIAS"
+            if [ -z "$SOURCE_ALIAS" ]; then
+              if keytool -list -keystore "$WORK_KEYSTORE" -storepass "$STORE_PASSWORD" -alias upload >/dev/null 2>&1; then
+                SOURCE_ALIAS="upload"
+              else
+                SOURCE_ALIAS=$(LC_ALL=C keytool -list -v -keystore "$WORK_KEYSTORE" -storepass "$STORE_PASSWORD" | awk '
+                  /^Alias name:/ { sub(/^Alias name:[[:space:]]*/, ""); alias=$0 }
+                  /^Entry type:.*PrivateKeyEntry/ { print alias; exit }
+                ')
+              fi
+            fi
 
-            keytool -list \
-              -keystore "$KEYSTORE_FILE" \
-              -storepass "$STORE_PASSWORD" \
-              -alias "$KEY_ALIAS" >/dev/null
+            if [ -z "$SOURCE_ALIAS" ]; then
+              echo "::error::Could not find any PrivateKeyEntry alias inside the keystore."
+              exit 1
+            fi
 
-            echo "keystore_path=$KEYSTORE_FILE" >> "$GITHUB_OUTPUT"
+            keytool -list -keystore "$WORK_KEYSTORE" -storepass "$STORE_PASSWORD" -alias "$SOURCE_ALIAS" >/dev/null
+
+            if [ "$SOURCE_ALIAS" != "upload" ]; then
+              echo "Mapping keystore alias '$SOURCE_ALIAS' -> 'upload' in temporary CI keystore..."
+              keytool -changealias \
+                -keystore "$WORK_KEYSTORE" \
+                -storepass "$STORE_PASSWORD" \
+                -alias "$SOURCE_ALIAS" \
+                -destalias "upload" \
+                -keypass "$KEY_PASSWORD" >/dev/null 2>&1 || \
+              keytool -changealias \
+                -keystore "$WORK_KEYSTORE" \
+                -storepass "$STORE_PASSWORD" \
+                -alias "$SOURCE_ALIAS" \
+                -destalias "upload" >/dev/null
+            fi
+
+            keytool -list -keystore "$WORK_KEYSTORE" -storepass "$STORE_PASSWORD" -alias upload >/dev/null
+            echo "keystore_path=$WORK_KEYSTORE" >> "$GITHUB_OUTPUT"
             echo "ready=true" >> "$GITHUB_OUTPUT"
-
-            echo "Release signing secrets are ready."
-
+            echo "Release signing secrets are ready (source alias: $SOURCE_ALIAS)."
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
 
             {
               echo "## Release Signing Setup Required"
               echo "Check these repository secrets:"
-              echo "- KEYSTORE_BASE64"
-              echo "- KEYSTORE_PASSWORD"
-              echo "- KEY_PASSWORD"
-              echo "- KEY_ALIAS"
+              echo "- KEYSTORE_BASE64 (keystore found: $KEYSTORE_FOUND)"
+              echo "- KEYSTORE_PASSWORD or STORE_PASSWORD (set: $( [ -n "$STORE_PASSWORD" ] && echo yes || echo no ))"
+              echo "- KEY_PASSWORD (set: $( [ -n "$KEY_PASSWORD" ] && echo yes || echo no ))"
+              echo "- KEY_ALIAS (optional, auto-detected if omitted)"
             } >> "$GITHUB_STEP_SUMMARY"
 
             if [[ "${{ github.ref }}" == refs/tags/v* ]] || \
@@ -161,9 +183,8 @@ jobs:
         if: steps.signing.outputs.ready == 'true'
         env:
           KEYSTORE_PATH: ${{ steps.signing.outputs.keystore_path }}
-          STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.KEYSTORE_PASSWORD || secrets.STORE_PASSWORD }}
         run: |
           ./gradlew :app:assembleRelease :app:bundleRelease \
             --no-daemon \
