@@ -97,8 +97,8 @@ jobs:
         id: signing
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 || vars.KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || secrets.KEYSTORE_PASSWORD || vars.STORE_PASSWORD || vars.KEYSTORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || vars.KEY_PASSWORD || secrets.STORE_PASSWORD || secrets.KEYSTORE_PASSWORD || vars.STORE_PASSWORD || vars.KEYSTORE_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || secrets.KEYSTORE_PASSWORD || vars.STORE_PASSWORD || vars.KEYSTORE_PASSWORD || secrets.STOER_PASSWORD || secrets.KEYSTOER_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || vars.KEY_PASSWORD || secrets.STORE_PASSWORD || secrets.KEYSTORE_PASSWORD || vars.STORE_PASSWORD || vars.KEYSTORE_PASSWORD || secrets.STOER_PASSWORD || secrets.KEYSTOER_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS || vars.KEY_ALIAS }}
         run: |
           WORK_KEYSTORE="$RUNNER_TEMP/upload-keystore.jks"
@@ -113,16 +113,16 @@ jobs:
           fi
 
           if [ "$KEYSTORE_FOUND" = "true" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
-            SOURCE_ALIAS="$KEY_ALIAS"
-            if [ -z "$SOURCE_ALIAS" ]; then
-              if keytool -list -keystore "$WORK_KEYSTORE" -storepass "$STORE_PASSWORD" -alias upload >/dev/null 2>&1; then
-                SOURCE_ALIAS="upload"
-              else
-                SOURCE_ALIAS=$(LC_ALL=C keytool -list -v -keystore "$WORK_KEYSTORE" -storepass "$STORE_PASSWORD" | awk '
-                  /^Alias name:/ { sub(/^Alias name:[[:space:]]*/, ""); alias=$0 }
-                  /^Entry type:.*PrivateKeyEntry/ { print alias; exit }
-                ')
-              fi
+            SOURCE_ALIAS=""
+            if [ -n "$KEY_ALIAS" ] && keytool -list -keystore "$WORK_KEYSTORE" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1; then
+              SOURCE_ALIAS="$KEY_ALIAS"
+            elif keytool -list -keystore "$WORK_KEYSTORE" -storepass "$STORE_PASSWORD" -alias upload >/dev/null 2>&1; then
+              SOURCE_ALIAS="upload"
+            else
+              SOURCE_ALIAS=$(LC_ALL=C keytool -list -v -keystore "$WORK_KEYSTORE" -storepass "$STORE_PASSWORD" | awk '
+                /^Alias name:/ { sub(/^Alias name:[[:space:]]*/, ""); alias=$0 }
+                /^Entry type:.*PrivateKeyEntry/ { print alias; exit }
+              ')
             fi
 
             if [ -z "$SOURCE_ALIAS" ]; then
@@ -183,8 +183,8 @@ jobs:
         if: steps.signing.outputs.ready == 'true'
         env:
           KEYSTORE_PATH: ${{ steps.signing.outputs.keystore_path }}
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || secrets.KEYSTORE_PASSWORD || vars.STORE_PASSWORD || vars.KEYSTORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || vars.KEY_PASSWORD || secrets.STORE_PASSWORD || secrets.KEYSTORE_PASSWORD || vars.STORE_PASSWORD || vars.KEYSTORE_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || secrets.KEYSTORE_PASSWORD || vars.STORE_PASSWORD || vars.KEYSTORE_PASSWORD || secrets.STOER_PASSWORD || secrets.KEYSTOER_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || vars.KEY_PASSWORD || secrets.STORE_PASSWORD || secrets.KEYSTORE_PASSWORD || vars.STORE_PASSWORD || vars.KEYSTORE_PASSWORD || secrets.STOER_PASSWORD || secrets.KEYSTOER_PASSWORD }}
         run: |
           ./gradlew :app:assembleRelease :app:bundleRelease \
             --no-daemon \
