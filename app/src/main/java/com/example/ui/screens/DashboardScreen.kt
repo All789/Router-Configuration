@@ -23,18 +23,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.NetworkCell
-import androidx.compose.material.icons.filled.Policy
-import androidx.compose.material.icons.filled.QrCodeScanner
-import androidx.compose.material.icons.filled.Router
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.Wifi
+import com.example.ui.icons.AppIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -257,7 +249,7 @@ fun DashboardScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Default.QrCodeScanner,
+                            imageVector = AppIcons.QrCodeScanner,
                             contentDescription = if (isChinese) "扫描路由器标签" else "Scan Router QR Label",
                             tint = CyanPrimary,
                             modifier = Modifier.size(24.dp)
@@ -312,28 +304,28 @@ fun DashboardScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 NetworkDetailRow(
-                    icon = Icons.Default.NetworkCell,
+                    icon = AppIcons.NetworkCell,
                     label = "Device IP (Local IPv4)",
                     value = networkInfo.deviceIp,
                     onCopy = { onCopyText("Device IP", networkInfo.deviceIp) }
                 )
 
                 NetworkDetailRow(
-                    icon = Icons.Default.Router,
+                    icon = AppIcons.Router,
                     label = "Gateway IP (Router)",
                     value = networkInfo.gatewayIp,
                     onCopy = { onCopyText("Gateway IP", networkInfo.gatewayIp) }
                 )
 
                 NetworkDetailRow(
-                    icon = Icons.Default.Dns,
+                    icon = AppIcons.Dns,
                     label = "DNS 1 (Primary)",
                     value = networkInfo.dns1,
                     onCopy = { onCopyText("DNS 1", networkInfo.dns1) }
                 )
 
                 NetworkDetailRow(
-                    icon = Icons.Default.Dns,
+                    icon = AppIcons.Dns,
                     label = "DNS 2 (Secondary)",
                     value = networkInfo.dns2,
                     onCopy = { onCopyText("DNS 2", networkInfo.dns2) }
@@ -368,14 +360,14 @@ fun DashboardScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 NetworkDetailRow(
-                    icon = Icons.Default.Language,
+                    icon = AppIcons.Language,
                     label = "ISP Name / Org",
                     value = publicIpInfo.isp,
                     onCopy = { onCopyText("ISP", publicIpInfo.isp) }
                 )
 
                 NetworkDetailRow(
-                    icon = Icons.Default.Language,
+                    icon = AppIcons.Language,
                     label = "Public IP Address",
                     value = publicIpInfo.ip,
                     onCopy = { onCopyText("Public IP", publicIpInfo.ip) }
@@ -415,7 +407,7 @@ fun DashboardScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Speed,
+                            imageVector = AppIcons.Speed,
                             contentDescription = null,
                             tint = CyanPrimary,
                             modifier = Modifier.size(20.dp)
@@ -507,7 +499,7 @@ fun DashboardScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Policy,
+                            imageVector = AppIcons.Policy,
                             contentDescription = "Privacy Policy",
                             tint = CyanPrimary,
                             modifier = Modifier.size(20.dp)

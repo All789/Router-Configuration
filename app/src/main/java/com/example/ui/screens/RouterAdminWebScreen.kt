@@ -26,10 +26,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Key
-import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material.icons.filled.Refresh
+import com.example.ui.icons.AppIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -131,14 +129,14 @@ fun RouterAdminWebScreen(
 
                 IconButton(onClick = { onCopyUrl(currentUrl) }) {
                     Icon(
-                        imageVector = Icons.Default.ContentCopy,
+                        imageVector = AppIcons.ContentCopy,
                         contentDescription = "Copy URL"
                     )
                 }
 
                 IconButton(onClick = { onOpenExternalBrowser(currentUrl) }) {
                     Icon(
-                        imageVector = Icons.Default.OpenInBrowser,
+                        imageVector = AppIcons.OpenInBrowser,
                         contentDescription = "Open in Chrome"
                     )
                 }
@@ -175,7 +173,7 @@ fun RouterAdminWebScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Key,
+                        imageVector = AppIcons.Key,
                         contentDescription = null,
                         tint = CyanPrimary,
                         modifier = Modifier.size(16.dp)

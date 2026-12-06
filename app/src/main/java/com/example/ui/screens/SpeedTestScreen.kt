@@ -20,16 +20,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Dns
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.NetworkPing
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Public
-import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material.icons.filled.Wifi
+import com.example.ui.icons.AppIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -122,7 +114,7 @@ fun SpeedTestScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Wifi,
+                                imageVector = AppIcons.Wifi,
                                 contentDescription = "Connected network",
                                 tint = CyanPrimary,
                                 modifier = Modifier.size(20.dp)
@@ -154,7 +146,7 @@ fun SpeedTestScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Public,
+                                    imageVector = AppIcons.Public,
                                     contentDescription = null,
                                     tint = ElectricBlue,
                                     modifier = Modifier.size(14.dp)
@@ -236,7 +228,7 @@ fun SpeedTestScreen(
                                 )
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Stop,
+                                    imageVector = AppIcons.Stop,
                                     contentDescription = "Stop speed test"
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
@@ -285,7 +277,7 @@ fun SpeedTestScreen(
                             title = "Ping",
                             value = if (speedState.pingMs > 0L) "${speedState.pingMs} ms" else "—",
                             subtitle = if (speedState.minPingMs > 0L) "Min ${speedState.minPingMs} ms" else "Latency",
-                            icon = Icons.Default.NetworkPing,
+                            icon = AppIcons.NetworkPing,
                             accent = WarningAmber,
                             modifier = Modifier.weight(1f)
                         )
@@ -293,7 +285,7 @@ fun SpeedTestScreen(
                             title = "Jitter",
                             value = if (speedState.pingMs > 0L) "${speedState.jitterMs} ms" else "—",
                             subtitle = "Loss ${speedState.packetLossPercent}%",
-                            icon = Icons.Default.GraphicEq,
+                            icon = AppIcons.GraphicEq,
                             accent = CyanAccent,
                             modifier = Modifier.weight(1f)
                         )
@@ -310,7 +302,7 @@ fun SpeedTestScreen(
                             } else {
                                 "Throughput"
                             },
-                            icon = Icons.Default.ArrowDownward,
+                            icon = AppIcons.ArrowDownward,
                             accent = CyanPrimary,
                             modifier = Modifier.weight(1f)
                         )
@@ -322,7 +314,7 @@ fun SpeedTestScreen(
                             } else {
                                 String.format(Locale.US, "%.1f MB used", speedState.dataUsedMb)
                             },
-                            icon = Icons.Default.ArrowUpward,
+                            icon = AppIcons.ArrowUpward,
                             accent = SuccessGreen,
                             modifier = Modifier.weight(1f)
                         )
@@ -345,7 +337,7 @@ fun SpeedTestScreen(
                             modifier = Modifier.padding(bottom = 10.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Dns,
+                                imageVector = AppIcons.Dns,
                                 contentDescription = null,
                                 tint = CyanPrimary,
                                 modifier = Modifier.size(18.dp)
@@ -385,7 +377,7 @@ fun SpeedTestScreen(
                             modifier = Modifier.testTag("clear_speed_history_button")
                         ) {
                             Icon(
-                                imageVector = Icons.Default.DeleteOutline,
+                                imageVector = AppIcons.DeleteOutline,
                                 contentDescription = "Clear speed history",
                                 modifier = Modifier.size(16.dp)
                             )

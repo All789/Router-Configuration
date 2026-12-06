@@ -29,13 +29,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Policy
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.Translate
+import com.example.ui.icons.AppIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -218,7 +213,7 @@ fun PrivacyConsentGate(
                                 modifier = Modifier.testTag("consent_language_toggle")
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Translate,
+                                    imageVector = AppIcons.Translate,
                                     contentDescription = if (isChinese) "Switch to English" else "切换为简体中文",
                                     modifier = Modifier.size(15.dp)
                                 )
@@ -251,7 +246,7 @@ fun PrivacyConsentGate(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Shield,
+                                    imageVector = AppIcons.Shield,
                                     contentDescription = null,
                                     tint = Color(0xFF003644),
                                     modifier = Modifier.size(15.dp)
@@ -321,7 +316,7 @@ fun PrivacyConsentGate(
                                 modifier = Modifier.weight(1f)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Policy,
+                                    imageVector = AppIcons.Policy,
                                     contentDescription = if (isChinese) "隐私政策" else "Privacy Policy",
                                     tint = CyanPrimary,
                                     modifier = Modifier.size(20.dp)
@@ -342,7 +337,7 @@ fun PrivacyConsentGate(
                                 }
                             }
                             Icon(
-                                imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                                imageVector = AppIcons.OpenInNew,
                                 contentDescription = if (isChinese) "打开隐私政策" else "Open Privacy Policy",
                                 tint = CyanAccent,
                                 modifier = Modifier.size(18.dp)
@@ -415,7 +410,7 @@ fun PrivacyConsentGate(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Block,
+                                imageVector = AppIcons.Block,
                                 contentDescription = if (isChinese) "拒绝访问" else "Access Restricted",
                                 tint = DangerRed,
                                 modifier = Modifier.size(34.dp)
@@ -462,7 +457,7 @@ fun PrivacyConsentGate(
                                 .testTag("consent_review_button")
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Security,
+                                imageVector = AppIcons.Security,
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp)
                             )

@@ -96,10 +96,10 @@ jobs:
       - name: Validate release signing secrets
         id: signing
         env:
-          KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || secrets.KEYSTORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.KEYSTORE_PASSWORD || secrets.STORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 || vars.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || secrets.KEYSTORE_PASSWORD || vars.STORE_PASSWORD || vars.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || vars.KEY_PASSWORD || secrets.STORE_PASSWORD || secrets.KEYSTORE_PASSWORD || vars.STORE_PASSWORD || vars.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS || vars.KEY_ALIAS }}
         run: |
           WORK_KEYSTORE="$RUNNER_TEMP/upload-keystore.jks"
           KEYSTORE_FOUND="false"
@@ -156,9 +156,9 @@ jobs:
 
             {
               echo "## Release Signing Setup Required"
-              echo "Check these repository secrets:"
+              echo "Make sure secrets are added under **Repository secrets** (not Environment secrets). Check exact names:"
               echo "- KEYSTORE_BASE64 (keystore found: $KEYSTORE_FOUND)"
-              echo "- KEYSTORE_PASSWORD or STORE_PASSWORD (set: $( [ -n "$STORE_PASSWORD" ] && echo yes || echo no ))"
+              echo "- STORE_PASSWORD or KEYSTORE_PASSWORD (set: $( [ -n "$STORE_PASSWORD" ] && echo yes || echo no ))"
               echo "- KEY_PASSWORD (set: $( [ -n "$KEY_PASSWORD" ] && echo yes || echo no ))"
               echo "- KEY_ALIAS (optional, auto-detected if omitted)"
             } >> "$GITHUB_STEP_SUMMARY"
@@ -183,8 +183,8 @@ jobs:
         if: steps.signing.outputs.ready == 'true'
         env:
           KEYSTORE_PATH: ${{ steps.signing.outputs.keystore_path }}
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || secrets.KEYSTORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.KEYSTORE_PASSWORD || secrets.STORE_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || secrets.KEYSTORE_PASSWORD || vars.STORE_PASSWORD || vars.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || vars.KEY_PASSWORD || secrets.STORE_PASSWORD || secrets.KEYSTORE_PASSWORD || vars.STORE_PASSWORD || vars.KEYSTORE_PASSWORD }}
         run: |
           ./gradlew :app:assembleRelease :app:bundleRelease \
             --no-daemon \

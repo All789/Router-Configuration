@@ -17,15 +17,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CellTower
-import androidx.compose.material.icons.filled.Devices
-import androidx.compose.material.icons.filled.NetworkPing
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Router
-import androidx.compose.material.icons.filled.SignalWifi4Bar
-import androidx.compose.material.icons.filled.Smartphone
+import com.example.ui.icons.AppIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -110,7 +104,7 @@ fun ToolsScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Default.QrCodeScanner,
+                                imageVector = AppIcons.QrCodeScanner,
                                 contentDescription = null,
                                 tint = CyanPrimary,
                                 modifier = Modifier.size(22.dp)
@@ -144,7 +138,7 @@ fun ToolsScreen(
                         colors = ButtonDefaults.buttonColors(containerColor = CyanPrimary)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.QrCodeScanner,
+                            imageVector = AppIcons.QrCodeScanner,
                             contentDescription = null,
                             tint = Color(0xFF003644),
                             modifier = Modifier.size(18.dp)
@@ -216,7 +210,7 @@ fun ToolsScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Default.NetworkPing,
+                                imageVector = AppIcons.NetworkPing,
                                 contentDescription = null,
                                 tint = CyanPrimary,
                                 modifier = Modifier.size(20.dp)
@@ -337,28 +331,28 @@ fun ToolsScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     NetworkDetailRow(
-                        icon = Icons.Default.SignalWifi4Bar,
+                        icon = AppIcons.SignalWifi4Bar,
                         label = "Signal Strength (RSSI)",
                         value = "${networkInfo.rssi} dBm (Level ${networkInfo.signalLevel}/4)",
                         onCopy = { onCopyText("RSSI", "${networkInfo.rssi} dBm") }
                     )
 
                     NetworkDetailRow(
-                        icon = Icons.Default.CellTower,
+                        icon = AppIcons.CellTower,
                         label = "Frequency & Band",
                         value = if (networkInfo.frequencyMhz > 0) "${networkInfo.frequencyMhz} MHz (${networkInfo.wifiBand})" else "Standard",
                         onCopy = { onCopyText("Frequency", "${networkInfo.frequencyMhz} MHz") }
                     )
 
                     NetworkDetailRow(
-                        icon = Icons.Default.Devices,
+                        icon = AppIcons.Devices,
                         label = "Access Point BSSID",
                         value = networkInfo.bssid,
                         onCopy = { onCopyText("BSSID", networkInfo.bssid) }
                     )
 
                     NetworkDetailRow(
-                        icon = Icons.Default.Router,
+                        icon = AppIcons.Router,
                         label = "Subnet Broadcast IP",
                         value = networkInfo.broadcastIp,
                         onCopy = { onCopyText("Broadcast IP", networkInfo.broadcastIp) }
@@ -497,9 +491,9 @@ private fun LanDeviceCard(device: LanDevice, onCopy: () -> Unit) {
                 ) {
                     Icon(
                         imageVector = when {
-                            device.isGateway -> Icons.Default.Router
-                            device.isCurrentDevice -> Icons.Default.Smartphone
-                            else -> Icons.Default.Devices
+                            device.isGateway -> AppIcons.Router
+                            device.isCurrentDevice -> AppIcons.Smartphone
+                            else -> AppIcons.Devices
                         },
                         contentDescription = null,
                         tint = if (device.isGateway) CyanPrimary else MaterialTheme.colorScheme.onSurfaceVariant,

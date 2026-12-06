@@ -20,15 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Dns
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.NetworkCheck
-import androidx.compose.material.icons.filled.Router
-import androidx.compose.material.icons.filled.SignalWifi4Bar
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.Wifi
+import com.example.ui.icons.AppIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -187,7 +179,7 @@ fun NetworkHeroCard(
                         modifier = Modifier.weight(1f)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Router,
+                            imageVector = AppIcons.Router,
                             contentDescription = "Router Gateway",
                             tint = CyanPrimary,
                             modifier = Modifier.size(24.dp)
@@ -216,7 +208,7 @@ fun NetworkHeroCard(
                             .testTag("copy_gateway_button")
                     ) {
                         Icon(
-                            imageVector = Icons.Default.ContentCopy,
+                            imageVector = AppIcons.ContentCopy,
                             contentDescription = "Copy Gateway IP",
                             tint = CyanPrimary,
                             modifier = Modifier.size(18.dp)
@@ -245,7 +237,7 @@ fun NetworkHeroCard(
                     )
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Router,
+                        imageVector = AppIcons.Router,
                         contentDescription = null,
                         modifier = Modifier.size(20.dp)
                     )
@@ -332,7 +324,7 @@ fun NetworkDetailRow(
             modifier = Modifier.size(48.dp)
         ) {
             Icon(
-                imageVector = Icons.Default.ContentCopy,
+                imageVector = AppIcons.ContentCopy,
                 contentDescription = "Copy $label",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(16.dp)

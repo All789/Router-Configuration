@@ -52,24 +52,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Devices
-import androidx.compose.material.icons.filled.FlashOff
-import androidx.compose.material.icons.filled.FlashOn
-import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.PhotoLibrary
-import androidx.compose.material.icons.filled.Pin
-import androidx.compose.material.icons.filled.QrCodeScanner
-import androidx.compose.material.icons.filled.Router
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material.icons.filled.Wifi
-import androidx.compose.material.icons.filled.ZoomIn
+import com.example.ui.icons.AppIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -303,7 +290,7 @@ fun QrScannerScreen(
                             modifier = Modifier.testTag("qr_torch_button")
                         ) {
                             Icon(
-                                imageVector = if (isTorchOn) Icons.Default.FlashOn else Icons.Default.FlashOff,
+                                imageVector = if (isTorchOn) AppIcons.FlashOn else AppIcons.FlashOff,
                                 contentDescription = if (isChinese) "手电筒" else "Toggle Flashlight",
                                 tint = if (isTorchOn) WarningAmber else CyanPrimary
                             )
@@ -319,7 +306,7 @@ fun QrScannerScreen(
                         modifier = Modifier.testTag("qr_gallery_button")
                     ) {
                         Icon(
-                            imageVector = Icons.Default.PhotoLibrary,
+                            imageVector = AppIcons.PhotoLibrary,
                             contentDescription = if (isChinese) "从相册选择标签照片" else "Pick Label Photo",
                             tint = CyanPrimary
                         )
@@ -515,7 +502,7 @@ fun QrScannerScreen(
                                 modifier = Modifier.height(48.dp)
                             ) {
                                 Icon(
-                                    imageVector = if (isTorchOn) Icons.Default.FlashOn else Icons.Default.FlashOff,
+                                    imageVector = if (isTorchOn) AppIcons.FlashOn else AppIcons.FlashOff,
                                     contentDescription = null,
                                     tint = if (isTorchOn) WarningAmber else CyanPrimary,
                                     modifier = Modifier.size(18.dp)
@@ -543,7 +530,7 @@ fun QrScannerScreen(
                             modifier = Modifier.height(48.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.ZoomIn,
+                                imageVector = AppIcons.ZoomIn,
                                 contentDescription = null,
                                 tint = if (isZoomed2x) CyanAccent else CyanPrimary,
                                 modifier = Modifier.size(18.dp)
@@ -569,7 +556,7 @@ fun QrScannerScreen(
                             modifier = Modifier.height(48.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.PhotoLibrary,
+                                imageVector = AppIcons.PhotoLibrary,
                                 contentDescription = null,
                                 tint = Color(0xFF003644),
                                 modifier = Modifier.size(18.dp)
@@ -690,7 +677,7 @@ private fun CameraPermissionPrompt(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = Icons.Default.QrCodeScanner,
+                imageVector = AppIcons.QrCodeScanner,
                 contentDescription = null,
                 tint = CyanAccent,
                 modifier = Modifier.size(42.dp)
@@ -733,7 +720,7 @@ private fun CameraPermissionPrompt(
             colors = ButtonDefaults.buttonColors(containerColor = CyanPrimary)
         ) {
             Icon(
-                imageVector = Icons.Default.CameraAlt,
+                imageVector = AppIcons.CameraAlt,
                 contentDescription = null,
                 tint = Color(0xFF003644),
                 modifier = Modifier.size(18.dp)
@@ -781,7 +768,7 @@ private fun CameraPermissionPrompt(
             shape = RoundedCornerShape(12.dp)
         ) {
             Icon(
-                imageVector = Icons.Default.PhotoLibrary,
+                imageVector = AppIcons.PhotoLibrary,
                 contentDescription = null,
                 tint = CyanPrimary,
                 modifier = Modifier.size(18.dp)
@@ -904,7 +891,7 @@ private fun ScannedRouterResultView(
 
                         config.ssid?.let { ssid ->
                             ScannedFieldRow(
-                                icon = Icons.Default.Wifi,
+                                icon = AppIcons.Wifi,
                                 label = if (isChinese) "默认 Wi-Fi 名称 (SSID)" else "Default Wi-Fi Name (SSID)",
                                 value = ssid,
                                 copyTag = "qr_copy_ssid_button",
@@ -936,7 +923,7 @@ private fun ScannedRouterResultView(
                                 colors = ButtonDefaults.buttonColors(containerColor = CyanPrimary)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Wifi,
+                                    imageVector = AppIcons.Wifi,
                                     contentDescription = null,
                                     tint = Color(0xFF003644),
                                     modifier = Modifier.size(18.dp)
@@ -975,7 +962,7 @@ private fun ScannedRouterResultView(
 
                         config.adminUrl?.let { url ->
                             ScannedFieldRow(
-                                icon = Icons.Default.Router,
+                                icon = AppIcons.Router,
                                 label = if (isChinese) "后台管理地址" else "Admin Portal / IP",
                                 value = url,
                                 copyTag = "qr_copy_admin_url_button",
@@ -995,7 +982,7 @@ private fun ScannedRouterResultView(
 
                         config.adminPassword?.let { adminPwd ->
                             ScannedSecretFieldRow(
-                                icon = Icons.Default.Key,
+                                icon = AppIcons.Key,
                                 label = if (isChinese) "默认管理密码" else "Default Admin Password",
                                 value = adminPwd,
                                 isVisible = showAdminPassword,
@@ -1007,7 +994,7 @@ private fun ScannedRouterResultView(
 
                         config.routerModel?.let { model ->
                             ScannedFieldRow(
-                                icon = Icons.Default.Devices,
+                                icon = AppIcons.Devices,
                                 label = if (isChinese) "路由器型号" else "Router Model",
                                 value = model,
                                 onCopy = { onCopyText("Model", model) }
@@ -1016,7 +1003,7 @@ private fun ScannedRouterResultView(
 
                         config.macAddress?.let { mac ->
                             ScannedFieldRow(
-                                icon = Icons.Default.Devices,
+                                icon = AppIcons.Devices,
                                 label = "MAC / BSSID",
                                 value = mac,
                                 onCopy = { onCopyText("MAC", mac) }
@@ -1025,7 +1012,7 @@ private fun ScannedRouterResultView(
 
                         config.wpsPin?.let { pin ->
                             ScannedFieldRow(
-                                icon = Icons.Default.Pin,
+                                icon = AppIcons.Pin,
                                 label = "WPS PIN",
                                 value = pin,
                                 onCopy = { onCopyText("WPS PIN", pin) }
@@ -1034,7 +1021,7 @@ private fun ScannedRouterResultView(
 
                         config.extraFields.forEach { (k, v) ->
                             ScannedFieldRow(
-                                icon = Icons.Default.QrCodeScanner,
+                                icon = AppIcons.QrCodeScanner,
                                 label = k,
                                 value = v,
                                 onCopy = { onCopyText(k, v) }
@@ -1059,7 +1046,7 @@ private fun ScannedRouterResultView(
                     colors = ButtonDefaults.buttonColors(containerColor = ElectricBlue)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Router,
+                        imageVector = AppIcons.Router,
                         contentDescription = null,
                         tint = Color.White,
                         modifier = Modifier.size(18.dp)
@@ -1083,7 +1070,7 @@ private fun ScannedRouterResultView(
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.QrCodeScanner,
+                        imageVector = AppIcons.QrCodeScanner,
                         contentDescription = null,
                         tint = CyanPrimary,
                         modifier = Modifier.size(18.dp)
@@ -1133,7 +1120,7 @@ private fun ScannedRouterResultView(
                             .testTag("qr_copy_raw_button")
                     ) {
                         Icon(
-                            imageVector = Icons.Default.ContentCopy,
+                            imageVector = AppIcons.ContentCopy,
                             contentDescription = if (isChinese) "复制原始内容" else "Copy Raw QR Data",
                             tint = CyanPrimary,
                             modifier = Modifier.size(18.dp)
@@ -1211,7 +1198,7 @@ private fun ScannedFieldRow(
                 .then(if (copyTag != null) Modifier.testTag(copyTag) else Modifier)
         ) {
             Icon(
-                imageVector = Icons.Default.ContentCopy,
+                imageVector = AppIcons.ContentCopy,
                 contentDescription = "Copy $label",
                 tint = CyanPrimary,
                 modifier = Modifier.size(18.dp)
@@ -1269,7 +1256,7 @@ private fun ScannedSecretFieldRow(
             modifier = Modifier.size(48.dp)
         ) {
             Icon(
-                imageVector = if (isVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                imageVector = if (isVisible) AppIcons.VisibilityOff else AppIcons.Visibility,
                 contentDescription = if (isVisible) "Hide $label" else "Show $label",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp)
@@ -1282,7 +1269,7 @@ private fun ScannedSecretFieldRow(
                 .testTag(copyTag)
         ) {
             Icon(
-                imageVector = Icons.Default.ContentCopy,
+                imageVector = AppIcons.ContentCopy,
                 contentDescription = "Copy $label",
                 tint = CyanPrimary,
                 modifier = Modifier.size(18.dp)

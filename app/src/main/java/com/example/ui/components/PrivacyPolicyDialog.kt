@@ -12,9 +12,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Policy
-import androidx.compose.material.icons.filled.Security
+import com.example.ui.icons.AppIcons
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -56,7 +54,7 @@ fun PrivacyPolicyDialog(
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Default.Security,
+                    imageVector = AppIcons.Security,
                     contentDescription = null,
                     tint = CyanPrimary,
                     modifier = Modifier.size(24.dp)
@@ -131,7 +129,7 @@ fun PrivacyPolicyDialog(
                     colors = ButtonDefaults.buttonColors(containerColor = CyanPrimary)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Policy,
+                        imageVector = AppIcons.Policy,
                         contentDescription = null,
                         tint = Color(0xFF003644),
                         modifier = Modifier.size(18.dp)

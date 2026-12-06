@@ -34,10 +34,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Router
-import androidx.compose.material.icons.filled.Speed
+import com.example.ui.icons.AppIcons
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -335,7 +333,7 @@ fun RouterConfigurationApp(
                         modifier = Modifier.testTag("app_bar_privacy_button")
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Policy,
+                            imageVector = AppIcons.Policy,
                             contentDescription = if (isChinese) "隐私政策" else "Privacy Policy",
                             tint = CyanPrimary
                         )
@@ -366,7 +364,7 @@ fun RouterConfigurationApp(
                 NavigationBarItem(
                     selected = selectedTab == 0,
                     onClick = { navigateToTab(0) },
-                    icon = { Icon(Icons.Default.Router, contentDescription = if (isChinese) "路由器" else "Dashboard") },
+                    icon = { Icon(AppIcons.Router, contentDescription = if (isChinese) "路由器" else "Dashboard") },
                     label = {
                         Text(
                             text = if (isChinese) "路由器" else "Router",
@@ -384,7 +382,7 @@ fun RouterConfigurationApp(
                 NavigationBarItem(
                     selected = selectedTab == 1,
                     onClick = { navigateToTab(1) },
-                    icon = { Icon(Icons.Default.Speed, contentDescription = if (isChinese) "测速" else "Speed Test") },
+                    icon = { Icon(AppIcons.Speed, contentDescription = if (isChinese) "测速" else "Speed Test") },
                     label = {
                         Text(
                             text = if (isChinese) "测速" else "Speed",

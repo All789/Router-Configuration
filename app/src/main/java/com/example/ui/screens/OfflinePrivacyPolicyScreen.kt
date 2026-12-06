@@ -22,8 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.Translate
+import com.example.ui.icons.AppIcons
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -108,7 +107,7 @@ fun OfflinePrivacyPolicyScreen(
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            imageVector = Icons.Default.Shield,
+                            imageVector = AppIcons.Shield,
                             contentDescription = null,
                             tint = CyanPrimary,
                             modifier = Modifier.size(22.dp)
@@ -153,7 +152,7 @@ fun OfflinePrivacyPolicyScreen(
                             .testTag("offline_privacy_language_toggle")
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Translate,
+                            imageVector = AppIcons.Translate,
                             contentDescription = if (isChinese) "Switch to English" else "切换为中文",
                             modifier = Modifier.size(16.dp)
                         )
